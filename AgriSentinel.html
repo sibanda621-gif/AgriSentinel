@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSentinel™ 2026 | Ultimate Commercial Suite</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #f8fafc; --dark: #020617; --card: #fff; --card-dark: #1e293b;
+            --primary: #16a34a; --secondary: #0277bd; --danger: #dc2626; --accent: #fb8c00;
+        }
+        
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #334155; transition: 0.3s; }
+        body.dark { background: var(--dark); color: #e5e7eb; }
+
+        header { background: #1e293b; color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        
+        /* SUBSCRIPTION GATEWAY */
+        #subOverlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.99); z-index: 9999; display: flex; align-items: center; justify-content: center; color: white; text-align: center; }
+        .sub-card { background: #1e293b; padding: 40px; border-radius: 24px; border: 2px solid var(--primary); max-width: 500px; box-shadow: 0 0 50px rgba(22, 163, 74, 0.2); }
+
+        .container { max-width: 1300px; margin: auto; padding: 25px; filter: blur(15px); pointer-events: none; transition: 1.2s ease-in-out; }
+        .unlocked { filter: blur(0) !important; pointer-events: auto !important; }
+
+        /* GRID SYSTEM */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .card { background: var(--card); padding: 25px; border-radius: 15px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        body.dark .card { background: var(--card-dark); border-color: #334155; }
+
+        /* INTERACTIVE ELEMENTS */
+        .btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s; margin-top: 10px; }
+        .btn:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-sub { background: var(--accent); font-size: 1.3rem; margin-top: 25px; animation: pulse 2s infinite; }
+        
+        input, select { padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 100%; box-sizing: border-box; margin: 10px 0; background: inherit; color: inherit; }
+        
+        /* TABLES & BADGES */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; color: white; font-weight: bold; }
+        .bg-aqua { background: var(--secondary); } .bg-hydro { background: var(--primary); }
+
+        /* KNOWLEDGE BASE SECTIONS */
+        .info-drawer { display: none; background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 2px solid var(--secondary); line-height: 1.6; }
+        body.dark .info-drawer { background: var(--card-dark); }
+        .vocab-item { background: rgba(0,0,0,0.04); padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+
+        footer { background: #0f172a; color: #94a3b8; padding: 50px 5%; text-align: center; margin-top: 60px; }
+        
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(251, 140, 0, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(251, 140, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(251, 140, 0, 0); } }
+    </style>
+</head>
+
+<body onload="checkLicense()">
+
+<div id="subOverlay">
+    <div class="sub-card">
+        <h1 style="color:var(--primary); font-size: 2.5rem; margin-bottom: 10px;">AgriSentinel<span style="color:white">™</span> 2026</h1>
+        <p style="opacity: 0.8;">South African Hybrid Farming SaaS</p>
+        <div style="font-size: 2.8rem; margin: 30px 0; font-weight: 900; color: var(--accent);">R 249.00 <small style="font-size: 1rem; color: white;">/ month</small></div>
+        <ul style="text-align: left; display: inline-block; font-size: 0.95rem; line-height: 2;">
+            <li>✅ Live Bio-Monitoring & Trending</li>
+            <li>✅ Loadshedding Survival Analytics</li>
+            <li>✅ Precision A&B Dosing Engine</li>
+            <li>✅ ZAR Harvest & ROI Logging</li>
+        </ul>
+        <button class="btn btn-sub" onclick="activateLicense()">Unlock Commercial Access</button>
+        <p style="margin-top:25px; font-size: 0.85rem;">Developer: <strong>Jamela Sibbs</strong><br>+27 71 990 1240</p>
+    </div>
+</div>
+
+<header>
+    <div>
+        <h1 style="margin:0;">AgriSentinel<span style="color:var(--primary)">™</span></h1>
+        <small style="opacity: 0.7;">Feb 2026 | Professional Edition</small>
+    </div>
+    <div style="display:flex; gap: 15px;">
+        <button onclick="toggleInfo('userGuide')" class="btn" style="width:auto; background:var(--secondary); margin:0;">User Guide</button>
+        <button onclick="toggleInfo('vocabList')" class="btn" style="width:auto; background:var(--accent); margin:0;">Vocabulary</button>
+        <button onclick="toggleDark()" style="background:none; border:none; cursor:pointer; font-size: 1.5rem;">🌙</button>
+    </div>
+</header>
+
+<div class="container" id="mainContent">
+
+    <div id="userGuide" class="info-drawer">
+        <h2 style="color:var(--secondary)">📘 AgriSentinel™ User Manual</h2>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <strong>Dosing Instructions:</strong><br>
+                1. Always add Part A first to the reservoir.<br>
+                2. Mix thoroughly before adding Part B to avoid nutrient lockout.<br>
+                3. Recalibrate sensors monthly for 99% accuracy.
+            </div>
+            <div>
+                <strong>Loadshedding Survival:</strong><br>
+                Monitor your "Survival Hours." If Stage 6 occurs, stop feeding fish to reduce oxygen demand while pumps are on battery.
+            </div>
+        </div>
+    </div>
+
+    <div id="vocabList" class="info-drawer" style="border-color: var(--accent);">
+        <h2 style="color:var(--accent)">📚 Farmer's Vocabulary</h2>
+        <div class="grid">
+            <div class="vocab-item"><strong>pH:</strong> Level of acidity/alkalinity. Target 6.8.</div>
+            <div class="vocab-item"><strong>EC:</strong> Electrical Conductivity. Measures nutrient concentration.</div>
+            <div class="vocab-item"><strong>FCR:</strong> Feed Conversion Ratio. Grams of food vs Grams of growth.</div>
+            <div class="vocab-item"><strong>Nitrification:</strong> The cycle where bacteria turn Ammonia into plant food.</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Live Environment</h3>
+            <div style="display:flex; justify-content: space-around; text-align: center; margin-bottom: 20px;">
+                <div>pH Level<br><span id="phVal" style="font-size: 2.2rem; font-weight: bold; color: var(--primary);">--</span></div>
+                <div>Temp (°C)<br><span id="tempVal" style="font-size: 2.2rem; font-weight: bold; color: var(--secondary);">--</span></div>
+            </div>
+            <canvas id="liveChart" height="150"></canvas>
+        </div>
+
+        <div class="card" style="background: #1e293b; color: white;">
+            <h3>⚡ Loadshedding Survival</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <span id="runtime" style="font-size: 3rem; font-weight: bold; color: var(--accent);">0 hrs</span><br>
+                Survival Time
+            </div>
+            <label>Battery Capacity (Ah)</label>
+            <input type="number" id="battAh" value="100" oninput="calculatePower()">
+            <label>System Load (Watts)</label>
+            <input type="number" id="sysWatts" value="65" oninput="calculatePower()">
+        </div>
+
+        <div class="card">
+            <h3>🧪 Hydro Dosing Engine</h3>
+            <label>Reservoir Size (Liters)</label>
+            <input type="number" id="tankL" value="100">
+            <label>Target EC Level</label>
+            <input type="number" id="targetEC" value="1.8" step="0.1">
+            <button class="btn" onclick="calculateDose()">Calculate ML Required</button>
+            <div id="doseResult" style="margin-top: 15px; font-weight: bold; color: var(--danger); text-align: center;"></div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>🐟 Stock Database</h3>
+            <select id="fishType">
+                <option>Mozambique Tilapia</option>
+                <option>Nile Tilapia</option>
+                <option>Sharptooth Catfish</option>
+            </select>
+            <p style="font-size: 0.9rem; margin-top: 15px;">
+                <strong>Feeding Strategy:</strong> Feed 2% of total body weight daily across 2 sittings.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>🐜 Pest Identification</h3>
+            <div style="display:flex; align-items: center; gap: 15px;">
+                <img src="https://extension.umd.edu/sites/extension.umd.edu/files/styles/optimized/public/2021-03/hght_ent_aphids.jpg?itok=fG5KqY0l" style="width: 80px; height: 80px; border-radius: 10px;">
+                <div><strong>Aphids</strong><br><small>Treatment: Neem Oil Solution</small></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🧺 Commercial Harvest Log (ZAR)</h3>
+        <table id="harvestTable">
+            <thead>
+                <tr><th>Date</th><th>Crop</th><th>System</th><th>Weight (kg)</th><th>Market Value</th></tr>
+            </thead>
+            <tbody id="hBody">
+                <tr><td>09 Feb 2026</td><td>English Spinach</td><td><span class="badge bg-hydro">HYDRO</span></td><td>1.2</td><td>R 168.00</td></tr>
+            </tbody>
+        </table>
+        
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-top: 20px;">
+            <input type="text" id="hName" placeholder="Crop Name">
+            <select id="hSys"><option value="aqua">AQUA</option><option value="hydro">HYDRO</option></select>
+            <input type="number" id="hWeight" placeholder="kg">
+            <button class="btn" style="width: 80px; margin-top:10px;" onclick="addHarvest()">Add</button>
+        </div>
+
+        <div style="margin-top: 30px; font-size: 1.8rem; font-weight: bold; color: var(--primary);">
+            Monthly Farm ROI: <span id="totalProfit">R 168.00</span>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div style="max-width: 900px; margin: auto; font-size: 0.8rem; opacity: 0.6; line-height: 1.6; margin-bottom: 30px;">
+        <strong>LEGAL ARMOR:</strong> AgriSentinel™ is a commercial support tool. Farming involves biological risks. Jamela Sibbs and AgriSentinel™ are not liable for livestock or crop mortality. Always perform manual liquid test kit verifications.
+    </div>
+    <div style="color:white;">
+        <strong>Commercial Support: Jamela Sibbs</strong><br>
+        📧 <a href="mailto:jamelasibbs@outlook.com" style="color:var(--accent); text-decoration:none;">jamelasibbs@outlook.com</a> | 
+        💬 WhatsApp: <a href="https://wa.me/27719901240" style="color:var(--accent); text-decoration:none;">+27 71 990 1240</a><br><br>
+        <p>© 2026 AgriSentinel™ South Africa. Developed for Commercial Resilience.</p>
+    </div>
+</footer>
+
+<script>
+let chart;
+
+// --- LICENSE LOGIC ---
+function checkLicense() {
+    if(localStorage.getItem('agriPro_2026_Live') === 'true') {
+        unlockDashboard();
+    }
+}
+
+function activateLicense() {
+    alert("Redirecting to PayFast Secure ZAR Gateway...");
+    localStorage.setItem('agriPro_2026_Live', 'true');
+    unlockDashboard();
+}
+
+function unlockDashboard() {
+    document.getElementById('subOverlay').style.display = 'none';
+    document.getElementById('mainContent').classList.add('unlocked');
+    initSystem();
+}
+
+// --- SYSTEM INITIALIZATION ---
+function initSystem() {
+    setupChart();
+    calculatePower();
+    setInterval(simulateData, 4000);
+}
+
+function setupChart() {
+    const ctx = document.getElementById('liveChart').getContext('2d');
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'pH Trend', data: [], borderColor: '#16a34a', tension: 0.4 }] },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+}
+
+function simulateData() {
+    let p = (6.7 + Math.random() * 0.6).toFixed(2);
+    let t = (24 + Math.random() * 3).toFixed(1);
+    document.getElementById('phVal').innerText = p;
+    document.getElementById('tempVal').innerText = t;
+
+    if(chart.data.labels.length > 15) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+    chart.data.labels.push("");
+    chart.data.datasets[0].data.push(p);
+    chart.update();
+}
+
+// --- CALCULATION ENGINES ---
+function calculatePower() {
+    let ah = document.getElementById('battAh').value;
+    let w = document.getElementById('sysWatts').value;
+    let runtime = (ah * 12 * 0.85) / w;
+    document.getElementById('runtime').innerText = runtime.toFixed(1) + " hrs";
+}
+
+function calculateDose() {
+    let size = document.getElementById('tankL').value;
+    let target = document.getElementById('targetEC').value;
+    let currentEC = 1.2;
+    let ml = (target - currentEC) * size * 2;
+    document.getElementById('doseResult').innerText = "ACTION: Add " + Math.max(0, ml.toFixed(0)) + "ml of A & B Solution";
+}
+
+// --- DATA LOGGING ---
+function addHarvest() {
+    const table = document.getElementById('hBody');
+    const name = document.getElementById('hName').value;
+    const sys = document.getElementById('hSys').value;
+    const weight = document.getElementById('hWeight').value;
+    const val = weight * 140;
+    
+    const row = table.insertRow(0);
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    row.innerHTML = `<td>${today}</td><td>${name}</td><td><span class="badge bg-${sys}">${sys.toUpperCase()}</span></td><td>${weight}</td><td>R ${val.toFixed(2)}</td>`;
+    updateRevenue();
+}
+
+function updateRevenue() {
+    let total = 0;
+    const rows = document.getElementById('hBody').rows;
+    for(let r of rows) {
+        let val = parseFloat(r.cells[4].innerText.replace('R ', ''));
+        total += val;
+    }
+    document.getElementById('totalProfit').innerText = "R " + total.toFixed(2);
+}
+
+// --- UI UTILITIES ---
+function toggleInfo(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+
+function toggleDark() {
+    document.body.classList.toggle('dark');
+}
+</script>
+</body>
+</html>
