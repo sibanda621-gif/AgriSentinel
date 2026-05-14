@@ -16,7 +16,7 @@
         body { margin: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #334155; transition: 0.3s; }
         body.dark { background: var(--dark); color: #e5e7eb; }
 
-        header { background: #1e293b; color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        header { background: #1e293b; color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
         
         /* SUBSCRIPTION GATEWAY */
         #subOverlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.99); z-index: 9999; display: flex; align-items: center; justify-content: center; color: white; text-align: center; }
@@ -80,7 +80,7 @@
     <div style="display:flex; gap: 15px;">
         <button onclick="toggleInfo('userGuide')" class="btn" style="width:auto; background:var(--secondary); margin:0;">User Guide</button>
         <button onclick="toggleInfo('vocabList')" class="btn" style="width:auto; background:var(--accent); margin:0;">Vocabulary</button>
-        <button onclick="toggleDark()" style="background:none; border:none; cursor:pointer; font-size: 1.5rem;">🌙</button>
+        <button onclick="toggleDark()" style="background:none; border:none; cursor:pointer; font-size: 1.5rem; color:inherit;">🌙</button>
     </div>
 </header>
 
@@ -161,7 +161,7 @@
         <div class="card">
             <h3>🐜 Pest Identification</h3>
             <div style="display:flex; align-items: center; gap: 15px;">
-                <img src="https://extension.umd.edu/sites/extension.umd.edu/files/styles/optimized/public/2021-03/hght_ent_aphids.jpg?itok=fG5KqY0l" style="width: 80px; height: 80px; border-radius: 10px;">
+                <img src="https://extension.umd.edu/sites/extension.umd.edu/files/styles/optimized/public/2021-03/hght_ent_aphids.jpg?itok=fG5KqY0l" alt="Aphids" style="width: 80px; height: 80px; border-radius: 10px; object-fit: cover;" />
                 <div><strong>Aphids</strong><br><small>Treatment: Neem Oil Solution</small></div>
             </div>
         </div>
@@ -181,7 +181,7 @@
         <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-top: 20px;">
             <input type="text" id="hName" placeholder="Crop Name">
             <select id="hSys"><option value="aqua">AQUA</option><option value="hydro">HYDRO</option></select>
-            <input type="number" id="hWeight" placeholder="kg">
+            <input type="number" id="hWeight" placeholder="kg" step="0.1">
             <button class="btn" style="width: 80px; margin-top:10px;" onclick="addHarvest()">Add</button>
         </div>
 
@@ -193,7 +193,7 @@
 
 <footer>
     <div style="max-width: 900px; margin: auto; font-size: 0.8rem; opacity: 0.6; line-height: 1.6; margin-bottom: 30px;">
-        <strong>LEGAL ARMOR:</strong> AgriSentinel™ is a commercial support tool. Farming involves biological risks. Jamela Sibbs and AgriSentinel™ are not liable for livestock or crop mortality. Always perform manual liquid test kit verifications.
+        <strong>LEGAL ARMOR:</strong> AgriSentinel™ is a commercial support tool. Farming involves biological risks. Jamela Sibbs and AgriSentinel™ are not liable for livestock or crop mortality. Use best practices and local regulations when applying treatments.
     </div>
     <div style="color:white;">
         <strong>Commercial Support: Jamela Sibbs</strong><br>
@@ -214,13 +214,15 @@ function checkLicense() {
 }
 
 function activateLicense() {
+    // In a real app this would redirect to a payment gateway. Simulate activation here.
     alert("Redirecting to PayFast Secure ZAR Gateway...");
     localStorage.setItem('agriPro_2026_Live', 'true');
     unlockDashboard();
 }
 
 function unlockDashboard() {
-    document.getElementById('subOverlay').style.display = 'none';
+    const overlay = document.getElementById('subOverlay');
+    if (overlay) overlay.style.display = 'none';
     document.getElementById('mainContent').classList.add('unlocked');
     initSystem();
 }
@@ -236,18 +238,22 @@ function setupChart() {
     const ctx = document.getElementById('liveChart').getContext('2d');
     chart = new Chart(ctx, {
         type: 'line',
-        data: { labels: [], datasets: [{ label: 'pH Trend', data: [], borderColor: '#16a34a', tension: 0.4 }] },
-        options: { responsive: true, plugins: { legend: { display: false } } }
+        data: { labels: [], datasets: [{ label: 'pH Trend', data: [], borderColor: '#16a34a', tension: 0.4, fill: false }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } }
     });
 }
 
 function simulateData() {
-    let p = (6.7 + Math.random() * 0.6).toFixed(2);
-    let t = (24 + Math.random() * 3).toFixed(1);
-    document.getElementById('phVal').innerText = p;
-    document.getElementById('tempVal').innerText = t;
+    // numeric values for chart
+    const p = parseFloat((6.7 + Math.random() * 0.6).toFixed(2));
+    const t = parseFloat((24 + Math.random() * 3).toFixed(1));
+    const phEl = document.getElementById('phVal');
+    const tempEl = document.getElementById('tempVal');
+    if (phEl) phEl.innerText = p.toFixed(2);
+    if (tempEl) tempEl.innerText = t.toFixed(1);
 
-    if(chart.data.labels.length > 15) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+    if (!chart) return;
+    if (chart.data.labels.length > 15) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
     chart.data.labels.push("");
     chart.data.datasets[0].data.push(p);
     chart.update();
@@ -255,47 +261,68 @@ function simulateData() {
 
 // --- CALCULATION ENGINES ---
 function calculatePower() {
-    let ah = document.getElementById('battAh').value;
-    let w = document.getElementById('sysWatts').value;
-    let runtime = (ah * 12 * 0.85) / w;
-    document.getElementById('runtime').innerText = runtime.toFixed(1) + " hrs";
+    const ah = parseFloat(document.getElementById('battAh').value) || 0;
+    const w = parseFloat(document.getElementById('sysWatts').value) || 0;
+    let runtime = 0;
+    if (w > 0) {
+        runtime = (ah * 12 * 0.85) / w;
+    }
+    document.getElementById('runtime').innerText = (isFinite(runtime) && runtime > 0) ? runtime.toFixed(1) + " hrs" : "0 hrs";
 }
 
 function calculateDose() {
-    let size = document.getElementById('tankL').value;
-    let target = document.getElementById('targetEC').value;
-    let currentEC = 1.2;
-    let ml = (target - currentEC) * size * 2;
-    document.getElementById('doseResult').innerText = "ACTION: Add " + Math.max(0, ml.toFixed(0)) + "ml of A & B Solution";
+    const size = parseFloat(document.getElementById('tankL').value) || 0;
+    const target = parseFloat(document.getElementById('targetEC').value) || 0;
+    const currentEC = 1.2;
+    let ml = (target - currentEC) * size * 2; // simple linear dosing estimate
+    if (isNaN(ml) || ml <= 0) {
+        document.getElementById('doseResult').innerText = "No action needed (target ≤ current).";
+        return;
+    }
+    document.getElementById('doseResult').innerText = "ACTION: Add " + Math.max(0, Math.round(ml)) + " ml of A & B Solution";
 }
 
 // --- DATA LOGGING ---
 function addHarvest() {
     const table = document.getElementById('hBody');
-    const name = document.getElementById('hName').value;
-    const sys = document.getElementById('hSys').value;
-    const weight = document.getElementById('hWeight').value;
-    const val = weight * 140;
-    
+    const name = (document.getElementById('hName').value || '').trim();
+    const sys = document.getElementById('hSys').value || 'aqua';
+    const weight = parseFloat(document.getElementById('hWeight').value);
+
+    if (!name) { alert('Please enter a crop name.'); return; }
+    if (isNaN(weight) || weight <= 0) { alert('Please enter a valid weight in kg.'); return; }
+
+    const val = weight * 140; // market price per kg in ZAR (example)
     const row = table.insertRow(0);
     const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    row.innerHTML = `<td>${today}</td><td>${name}</td><td><span class="badge bg-${sys}">${sys.toUpperCase()}</span></td><td>${weight}</td><td>R ${val.toFixed(2)}</td>`;
+    row.innerHTML = `<td>${today}</td><td>${escapeHtml(name)}</td><td><span class="badge bg-${sys}">${sys.toUpperCase()}</span></td><td>${weight}</td><td>R ${val.toFixed(2)}</td>`;
     updateRevenue();
 }
 
 function updateRevenue() {
     let total = 0;
     const rows = document.getElementById('hBody').rows;
-    for(let r of rows) {
-        let val = parseFloat(r.cells[4].innerText.replace('R ', ''));
+    for (let i = 0; i < rows.length; i++) {
+        const cell = rows[i].cells[4];
+        if (!cell) continue;
+        let raw = cell.innerText || '';
+        // remove any non-numeric characters except dot and minus
+        raw = raw.replace(/[^0-9.-]+/g, '');
+        const val = parseFloat(raw) || 0;
         total += val;
     }
     document.getElementById('totalProfit').innerText = "R " + total.toFixed(2);
 }
 
+// very small helper to avoid injecting HTML
+function escapeHtml(text) {
+    return text.replace(/[&"'<>]/g, function (c) { return {'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[c]; });
+}
+
 // --- UI UTILITIES ---
 function toggleInfo(id) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.style.display = (el.style.display === 'block') ? 'none' : 'block';
 }
 
